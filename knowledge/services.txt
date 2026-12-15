@@ -1,0 +1,66 @@
+KUBERNETES SERVICES
+
+1. WHAT IS A SERVICE?
+A Kubernetes Service is an abstraction that provides a stable network endpoint for accessing a group of Pods. Pods can be created, deleted, and replaced, so their IP addresses may change. A Service provides a consistent way to reach selected Pods.
+
+A Service commonly selects Pods using labels and forwards traffic to the matching endpoints.
+
+2. TYPES OF SERVICES
+ClusterIP: The default Service type. It exposes the application on an internal cluster IP and is generally accessible only from within the cluster.
+NodePort: Exposes a Service on a port across the cluster's nodes. Traffic sent to a node IP and the allocated node port can reach the Service, subject to networking and firewall configuration.
+LoadBalancer: Requests an external load balancer from a supported cloud or infrastructure provider. Availability and behavior depend on the cluster environment.
+ExternalName: Maps a Service name to an external DNS name using a DNS CNAME record. It does not create a normal Pod selector or proxy endpoints.
+
+3. SERVICE YAML EXAMPLE
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-service
+spec:
+  type: ClusterIP
+  selector:
+    app: nginx
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+
+This Service selects Pods with the label app=nginx and forwards traffic on port 80 to their target port 80.
+
+4. IMPORTANT SERVICE FIELDS
+selector: Defines which Pods the Service targets using labels.
+port: The port exposed by the Service.
+targetPort: The port on the selected Pod to which traffic is forwarded.
+type: Determines how the Service is exposed.
+protocol: The network protocol, commonly TCP or UDP.
+
+5. COMMON SERVICE COMMANDS
+kubectl get services: List Services in the current namespace.
+kubectl get svc -A: List Services in all namespaces.
+kubectl describe service <service-name>: Display Service configuration and events.
+kubectl get endpoints <service-name>: Inspect endpoint addresses in clusters using Endpoints.
+kubectl get endpointslices: List EndpointSlices.
+kubectl expose deployment nginx --port=80 --target-port=80: Create a Service for a Deployment.
+kubectl delete service <service-name>: Delete a Service.
+
+6. SERVICE TROUBLESHOOTING
+If a Service cannot reach an application:
+- Run kubectl get svc <service-name> to inspect the Service.
+- Run kubectl describe svc <service-name> to inspect its configuration.
+- Check that the Service selector matches the Pod labels.
+- Run kubectl get pods --show-labels to inspect Pod labels.
+- Check that the targetPort matches the port where the application listens.
+- Inspect EndpointSlices using kubectl get endpointslices.
+- Check application health and network policies.
+
+If a Service has no endpoints, common causes include:
+- The selector does not match any Pod labels.
+- Selected Pods are not Ready.
+- The Pods do not exist in the Service's namespace.
+
+7. SERVICE BEST PRACTICES
+- Use meaningful and consistent labels.
+- Verify selector and targetPort configuration.
+- Use ClusterIP for internal application communication where appropriate.
+- Use LoadBalancer or Ingress/Gateway resources for external access according to the cluster architecture.
+- Avoid hardcoding Pod IP addresses in application configuration.

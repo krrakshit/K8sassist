@@ -1,0 +1,29 @@
+KUBERNETES PODS
+
+A Pod is the smallest deployable unit in Kubernetes. It represents one or more containers that are scheduled together on the same node.
+
+POD CHARACTERISTICS
+- Containers in a Pod share the same network namespace and can communicate using localhost.
+- Containers can share storage volumes.
+- Each Pod receives its own IP address.
+- Pods are ephemeral and can be replaced when they fail.
+
+POD LIFECYCLE PHASES
+- Pending: The Pod has been accepted but one or more containers are not ready to run.
+- Running: The Pod is bound to a node and at least one container is running or starting.
+- Succeeded: All containers have terminated successfully.
+- Failed: All containers have terminated and at least one failed.
+- Unknown: The Pod state cannot be determined.
+
+USEFUL KUBECTL COMMANDS
+- kubectl get pods: List Pods in the current namespace.
+- kubectl get pods -A: List Pods across all namespaces.
+- kubectl describe pod <pod-name>: Show detailed Pod information and events.
+- kubectl logs <pod-name>: Display container logs.
+- kubectl logs <pod-name> --previous: Display logs from the previous container instance.
+- kubectl exec -it <pod-name> -- sh: Open a shell inside a running container, if the image includes one.
+
+BEST PRACTICES
+- In production, manage application Pods through Deployments or other workload controllers rather than creating standalone Pods.
+- Define resource requests and limits where appropriate.
+- Configure readiness and liveness probes for application health.

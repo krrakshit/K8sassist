@@ -1,0 +1,77 @@
+KUBERNETES DEPLOYMENTS
+
+1. WHAT IS A DEPLOYMENT?
+A Deployment is a Kubernetes workload resource used to manage stateless applications. It maintains a desired number of Pod replicas and manages updates to the application.
+
+A Deployment creates and manages ReplicaSets. A ReplicaSet ensures that the requested number of Pod replicas are running. The Deployment provides declarative updates and rollout management.
+
+2. KEY FEATURES
+- Desired state management: Maintains the requested number of replicas.
+- Self-healing: Replaces Pods that are deleted or fail, subject to scheduling and other constraints.
+- Scaling: Increases or decreases the number of Pod replicas.
+- Rolling updates: Gradually replaces old Pods with new Pods.
+- Rollbacks: Allows a previous Deployment revision to be restored.
+- Declarative configuration: The desired application state is defined in YAML.
+
+3. DEPLOYMENT YAML EXAMPLE
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27
+          ports:
+            - containerPort: 80
+
+This Deployment maintains three replicas of the NGINX application.
+
+4. COMMON DEPLOYMENT COMMANDS
+kubectl get deployments: List Deployments in the current namespace.
+kubectl describe deployment <deployment-name>: Display Deployment details and events.
+kubectl create deployment nginx --image=nginx:1.27: Create a Deployment.
+kubectl scale deployment nginx --replicas=5: Scale a Deployment to five replicas.
+kubectl set image deployment/nginx nginx=nginx:1.28: Update the container image.
+kubectl rollout status deployment/nginx: Check rollout progress.
+kubectl rollout history deployment/nginx: Display rollout history.
+kubectl rollout undo deployment/nginx: Roll back to the previous revision.
+kubectl delete deployment nginx: Delete a Deployment.
+
+5. ROLLING UPDATES
+A rolling update gradually replaces existing Pods with new Pods. This reduces application downtime when the application and its readiness checks are configured correctly.
+
+The maxSurge setting controls how many additional Pods may be created above the desired replica count during an update. The maxUnavailable setting controls how many Pods may be unavailable during the update.
+
+6. DEPLOYMENT TROUBLESHOOTING
+If a Deployment has fewer available replicas than expected:
+- Run kubectl get deployments.
+- Run kubectl describe deployment <deployment-name>.
+- Run kubectl get pods to inspect the Pods.
+- Run kubectl describe pod <pod-name> to inspect events.
+- Check container logs using kubectl logs <pod-name>.
+- Verify the container image, resource requests, scheduling constraints, and readiness probes.
+
+If a rollout is stuck:
+- Run kubectl rollout status deployment/<deployment-name>.
+- Inspect the Deployment and Pod events.
+- Check whether new Pods can be scheduled and become Ready.
+- Verify that the new image exists and can be pulled.
+- Consider kubectl rollout undo deployment/<deployment-name> if a rollback is appropriate.
+
+7. DEPLOYMENT BEST PRACTICES
+- Use meaningful labels and selectors.
+- Configure readiness and liveness probes.
+- Set resource requests and limits.
+- Use specific image tags instead of the latest tag for predictable releases.
+- Monitor rollout status after every update.
+- Keep application configuration separate from container images.

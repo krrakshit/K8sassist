@@ -1,0 +1,133 @@
+KUBERNETES TROUBLESHOOTING GUIDE
+
+1. GENERAL TROUBLESHOOTING APPROACH
+When a Kubernetes application is not working:
+- Check the status of Pods using kubectl get pods -A.
+- Inspect the affected Pod using kubectl describe pod <pod-name>.
+- Check application logs using kubectl logs <pod-name>.
+- Inspect recent cluster events using kubectl get events --sort-by=.metadata.creationTimestamp.
+- Check the owning Deployment or other workload controller.
+- Verify configuration, image availability, resource requests, storage, and networking.
+
+2. CRASHLOOPBACKOFF
+Problem: A container repeatedly starts, crashes, and is restarted by Kubernetes. Its restart backoff delay increases after repeated failures.
+
+Possible causes:
+- Application startup error or unhandled exception.
+- Incorrect command or container arguments.
+- Missing environment variables or configuration.
+- Dependency services are unavailable.
+- The container exits with an error.
+- Liveness probe repeatedly fails and causes restarts.
+
+Troubleshooting steps:
+1. Run kubectl get pods to identify the affected Pod.
+2. Run kubectl describe pod <pod-name> and inspect events and restart counts.
+3. Run kubectl logs <pod-name> to inspect current logs.
+4. Run kubectl logs <pod-name> --previous to inspect logs from the previous crashed container.
+5. Verify commands, arguments, configuration, dependencies, and health probes.
+
+3. IMAGEPULLBACKOFF
+Problem: Kubernetes cannot pull the container image, and it retries with increasing delays.
+
+Possible causes:
+- Incorrect image name or tag.
+- Image does not exist in the registry.
+- Private registry credentials are missing or invalid.
+- Network connectivity or registry availability problems.
+- The node cannot access the registry.
+
+Troubleshooting steps:
+1. Run kubectl describe pod <pod-name>.
+2. Inspect the Events section for image-pull errors.
+3. Verify the image repository and tag in the Pod or Deployment specification.
+4. Confirm that the image exists in the registry.
+5. For private registries, verify the imagePullSecrets configuration and registry credentials.
+6. Check network access from the node to the registry.
+
+4. PENDING POD
+Problem: A Pod remains in Pending state and has not started running.
+
+Possible causes:
+- Insufficient CPU or memory resources on available nodes.
+- PersistentVolumeClaim is not bound.
+- Node selector or node affinity requirements cannot be satisfied.
+- Taints prevent the Pod from being scheduled.
+- Resource quotas or scheduling constraints prevent placement.
+
+Troubleshooting steps:
+1. Run kubectl get pods to identify the Pending Pod.
+2. Run kubectl describe pod <pod-name>.
+3. Inspect scheduling events for messages such as insufficient CPU or memory.
+4. Check available node resources using kubectl describe nodes.
+5. Verify node selectors, affinity, tolerations, PVC status, and resource quotas.
+
+5. POD NOT READY
+Problem: A Pod is Running but is not Ready to receive normal Service traffic.
+
+Possible causes:
+- Readiness probe is failing.
+- Application startup is incomplete.
+- The application is listening on the wrong port.
+- Required dependencies are unavailable.
+- Container configuration is incorrect.
+
+Troubleshooting steps:
+1. Run kubectl get pods.
+2. Run kubectl describe pod <pod-name> and inspect readiness probe results.
+3. Inspect container logs using kubectl logs <pod-name>.
+4. Verify the readiness probe path, port, and timing settings.
+5. Confirm that the application is listening on the expected port and can serve requests.
+
+6. SERVICE NOT REACHABLE
+Problem: An application cannot be reached through its Kubernetes Service.
+
+Possible causes:
+- Service selector does not match Pod labels.
+- Service has no ready endpoints.
+- targetPort is incorrect.
+- Application is not listening on the configured port.
+- NetworkPolicy or infrastructure networking blocks traffic.
+
+Troubleshooting steps:
+1. Run kubectl get svc <service-name>.
+2. Run kubectl describe svc <service-name>.
+3. Run kubectl get pods --show-labels.
+4. Inspect EndpointSlices using kubectl get endpointslices.
+5. Verify Service port, targetPort, application listening port, and relevant NetworkPolicies.
+
+7. OUT OF MEMORY (OOMKILLED)
+Problem: A container is terminated because it exceeded its available memory limit or the node experienced memory pressure.
+
+Possible causes:
+- Application memory leak.
+- Memory limit is too low for the workload.
+- Sudden increase in workload or traffic.
+- Excessive memory use during startup or processing.
+
+Troubleshooting steps:
+1. Run kubectl describe pod <pod-name>.
+2. Inspect container termination reason and exit code.
+3. Check memory requests and limits in the workload specification.
+4. Inspect application logs and monitoring metrics.
+5. Review application memory usage before changing resource limits.
+
+8. USEFUL GENERAL COMMANDS
+kubectl get pods -A: List all Pods across namespaces.
+kubectl get deployments -A: List Deployments across namespaces.
+kubectl get services -A: List Services across namespaces.
+kubectl get nodes: List cluster nodes.
+kubectl describe pod <pod-name>: Inspect a Pod in detail.
+kubectl logs <pod-name>: Read container logs.
+kubectl logs <pod-name> --previous: Read previous container logs.
+kubectl get events --sort-by=.metadata.creationTimestamp: Show recent events in chronological order.
+kubectl top pods: Show Pod resource usage when Metrics Server is available.
+kubectl top nodes: Show node resource usage when Metrics Server is available.
+
+9. TROUBLESHOOTING BEST PRACTICES
+- Start with observation commands before making changes.
+- Read Pod events and logs before restarting workloads.
+- Identify the root cause rather than repeatedly deleting Pods.
+- Avoid changing production resources without understanding the impact.
+- Never share passwords, API keys, tokens, or registry credentials in logs or support messages.
+- Verify the result after applying any configuration change.
